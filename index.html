@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MC Verification (Demo)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #111827; margin: 0; padding: 18px; }
+    .card { max-width: 440px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 20px; }
+    .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; margin-bottom: 14px; }
+    .ok { background: #dcfce7; color: #15803d; }
+    .bad { background: #fee2e2; color: #b91c1c; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: #4b5563; margin-bottom: 5px; }
+    .val { padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; font-weight: 600; color: #111827; }
+  </style>
+</head>
+<body>
+  <div class="card" id="app">Loading...</div>
+  <script>
+    (async () => {
+      const token = new URLSearchParams(location.search).get("token") || "tok_chutu_26009213";
+      const res = await fetch("./certs.json?v=" + Date.now());
+      const db = await res.json();
+      const r = db[token];
+      const app = document.getElementById("app");
+      if (!r) { app.innerHTML = '<span class="tag bad">NOT FOUND</span><p>Invalid token.</p>'; return; }
+      const active = String(r.status || "").toLowerCase() === "active";
+      app.innerHTML = `
+        <span class="tag ${active ? "ok" : "bad"}">${active ? "DEMO VERIFIED" : "INACTIVE"}</span>
+        <div class="field"><label>Medical Certificate No</label><div class="val">${r.cert_no}</div></div>
+        <div class="field"><label>Date Issued</label><div class="val">${r.date_issued}</div></div>
+        <div class="field"><label>Patient Name</label><div class="val">${r.patient_name}</div></div>
+        <div class="field"><label>I/C or Passport</label><div class="val">${r.ic_passport}</div></div>
+        <div class="field"><label>Days</label><div class="val">${r.days}</div></div>
+        <div class="field"><label>From</label><div class="val">${r.from}</div></div>
+        <div class="field"><label>To</label><div class="val">${r.to}</div></div>
+      `;
+    })();
+  </script>
+</body>
+</html>
